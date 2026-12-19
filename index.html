@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Handleliste lørdag 19. desember</title>
+<meta name="claude:search" content="Mobiltilpasset handleliste for dagens innkjøp, sortert etter avdeling i butikken. Man trykker på en vare for å huke den av, og avhukede varer blir gjennomstreket og flyttet nederst. Ser ut som en enkel sjekkliste med store trykkflater.">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#1f2a24;--mut:#6b7670;--acc:#2f6b4f;--line:#e6e0d6;--done:#a9b2ac}
+@media (prefers-color-scheme:dark){:root{--bg:#161b18;--card:#1f2622;--ink:#eef2ee;--mut:#9aa59e;--acc:#6fc79b;--line:#2c3530;--done:#6b7670}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;background:var(--bg);padding:16px 16px 10px;border-bottom:1px solid var(--line);z-index:2}
+h1{margin:0;font-size:22px}
+.sub{color:var(--mut);font-size:14px;margin-top:2px}
+.bar{height:8px;background:var(--line);border-radius:4px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+main{padding:8px 12px 90px;max-width:640px;margin:0 auto}
+</style>
+<header>
+  <h1>🛒 Handleliste</h1>
+  <div class="sub"><span id="count">0 av 0</span> huket av · lørdag 19. desember</div>
+  <div class="bar"><i id="fill"></i></div>
+</header>
+<main id="list"></main>
+
+<style>
+.grp{margin-top:18px}
+.grp h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 4px 6px}
+.item{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:10px 14px;margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:12px;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.box{flex:none;width:30px;height:30px;border:2px solid var(--acc);border-radius:8px;display:grid;place-items:center;color:transparent;font-size:20px;font-weight:700}
+.item.done{background:transparent}
+.item.done .box{background:var(--acc);color:#fff}
+.item.done .t{text-decoration:line-through;color:var(--done)}
+.t{flex:1}
+.n{display:block;font-size:13px;color:var(--mut)}
+.item.done .n{color:var(--done)}
+</style>
+<style>
+.add{display:flex;gap:8px;margin-top:22px}
+.add input{flex:1;min-width:0;font:inherit;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.add button,.reset{font:inherit;border:0;border-radius:12px;padding:0 18px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+.reset{display:block;margin:18px auto 0;background:transparent;color:var(--mut);padding:12px;font-weight:400;text-decoration:underline}
+</style>
+<div style="max-width:640px;margin:0 auto;padding:0 12px 40px">
+  <form class="add" id="addform">
+    <input id="newitem" placeholder="Legg til vare …" autocomplete="off" enterkeyhint="done">
+    <button type="submit">Legg til</button>
+  </form>
+  <button class="reset" id="reset" type="button">Fjern alle avkryssinger</button>
+</div>
+
+<script>
+const BASE=[
+ {g:"Meieri",items:[{id:"lettmelk",t:"Lettmelk"}]},
+ {g:"Jul og dekor",items:[
+   {id:"kubbelys",t:"Røde kubbelys"},
+   {id:"telys",t:"Telys"},
+   {id:"servietter",t:"Juleservietter"}]},
+ {g:"Husholdning",items:[
+   {id:"batterier",t:"Batterier AA"},
+   {id:"lighter",t:"Lighter"}]}
+];
+const KEY="handleliste-2026-12-19";
+let st={checked:{},extra:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const groups=()=>{const g=BASE.map(x=>({g:x.g,items:x.items.slice()}));
+  if(st.extra.length)g.push({g:"Annet",items:st.extra.map((t,i)=>({id:"x"+i+"-"+t,t}))});return g};
+function render(){
+  const el=document.getElementById("list");el.innerHTML="";
+  let total=0,done=0;
+  for(const grp of groups()){
+    const open=grp.items.filter(i=>!st.checked[i.id]),closed=grp.items.filter(i=>st.checked[i.id]);
+    total+=grp.items.length;done+=closed.length;
+    const s=document.createElement("section");s.className="grp";
+    s.innerHTML="<h2></h2>";s.firstChild.textContent=grp.g;
+    for(const it of open.concat(closed)){
+      const b=document.createElement("button");b.type="button";
+      b.className="item"+(st.checked[it.id]?" done":"");
+      b.setAttribute("role","checkbox");b.setAttribute("aria-checked",!!st.checked[it.id]);
+      b.innerHTML='<span class="box">✓</span><span class="t"></span>';
+      b.querySelector(".t").textContent=it.t;
+      b.onclick=()=>{st.checked[it.id]=!st.checked[it.id];save();render()};
+      s.appendChild(b);
+    }
+    el.appendChild(s);
+  }
+  document.getElementById("count").textContent=done+" av "+total;
+  document.getElementById("fill").style.width=(total?done/total*100:0)+"%";
+  window.claude?.hot?.snapshot(()=>st);
+}
+document.getElementById("addform").onsubmit=e=>{e.preventDefault();
+  const i=document.getElementById("newitem"),v=i.value.trim();
+  if(v){st.extra.push(v);save();i.value="";render()}};
+document.getElementById("reset").onclick=()=>{st.checked={};save();render()};
+if(window.claude?.hot?.ready)window.claude.hot.ready(d=>{if(d&&d.checked)st=Object.assign(st,d);render()});else render();
+</script>
+</body>
+</html>
