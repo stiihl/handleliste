@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Handleliste lørdag 19. desember</title>
-<meta name="claude:search" content="Mobiltilpasset handleliste for dagens innkjøp, sortert etter avdeling i butikken. Man trykker på en vare for å huke den av, og avhukede varer blir gjennomstreket og flyttet nederst. Ser ut som en enkel sjekkliste med store trykkflater.">
+<title>Handleliste tirsdag 22. desember</title>
+<meta name="claude:search" content="Mobiltilpasset handleliste for dagens innkjøp, sortert etter avdeling i butikken. Man trykker på en vare for å huke den av, og avhukede varer blir gjennomstreket og flyttet nederst. Hver vare har en slettknapp. Ser ut som en enkel sjekkliste med store trykkflater.">
 <style>
-:root{--bg:#faf7f2;--card:#fff;--ink:#1f2a24;--mut:#6b7670;--acc:#2f6b4f;--line:#e6e0d6;--done:#a9b2ac}
-@media (prefers-color-scheme:dark){:root{--bg:#161b18;--card:#1f2622;--ink:#eef2ee;--mut:#9aa59e;--acc:#6fc79b;--line:#2c3530;--done:#6b7670}}
+:root{--bg:#faf7f2;--card:#fff;--ink:#1f2a24;--mut:#6b7670;--acc:#2f6b4f;--line:#e6e0d6;--done:#a9b2ac;--warn:#9a5b00}
+@media (prefers-color-scheme:dark){:root{--bg:#161b18;--card:#1f2622;--ink:#eef2ee;--mut:#9aa59e;--acc:#6fc79b;--line:#2c3530;--done:#6b7670;--warn:#e0a84a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -20,11 +20,11 @@ h1{margin:0;font-size:22px}
 .sub{color:var(--mut);font-size:14px;margin-top:2px}
 .bar{height:8px;background:var(--line);border-radius:4px;margin-top:10px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
-main{padding:8px 12px 90px;max-width:640px;margin:0 auto}
+main{padding:8px 12px 20px;max-width:640px;margin:0 auto}
 </style>
 <header>
   <h1>🛒 Handleliste</h1>
-  <div class="sub"><span id="count">0 av 0</span> huket av · lørdag 19. desember</div>
+  <div class="sub"><span id="count">0 av 0</span> huket av · tirsdag 22. desember</div>
   <div class="bar"><i id="fill"></i></div>
 </header>
 <main id="list"></main>
@@ -32,73 +32,114 @@ main{padding:8px 12px 90px;max-width:640px;margin:0 auto}
 <style>
 .grp{margin-top:18px}
 .grp h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 4px 6px}
-.item{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:10px 14px;margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:12px;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.box{flex:none;width:30px;height:30px;border:2px solid var(--acc);border-radius:8px;display:grid;place-items:center;color:transparent;font-size:20px;font-weight:700}
+.item{display:flex;align-items:stretch;margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .item.done{background:transparent}
+.tog{flex:1;min-width:0;display:flex;align-items:center;gap:14px;min-height:58px;padding:10px 6px 10px 14px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.box{flex:none;width:30px;height:30px;border:2px solid var(--acc);border-radius:8px;display:grid;place-items:center;color:transparent;font-size:20px;font-weight:700}
 .item.done .box{background:var(--acc);color:#fff}
 .item.done .t{text-decoration:line-through;color:var(--done)}
 .t{flex:1}
 .n{display:block;font-size:13px;color:var(--mut)}
-.item.done .n{color:var(--done)}
+.w{display:block;font-size:13px;color:var(--warn)}
+.item.done .n,.item.done .w{color:var(--done)}
+.del{flex:none;width:52px;border:0;border-left:1px solid var(--line);background:none;color:var(--mut);font-size:20px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.del:active{background:var(--line)}
 </style>
 <style>
 .add{display:flex;gap:8px;margin-top:22px}
 .add input{flex:1;min-width:0;font:inherit;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
-.add button,.reset{font:inherit;border:0;border-radius:12px;padding:0 18px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
-.reset{display:block;margin:18px auto 0;background:transparent;color:var(--mut);padding:12px;font-weight:400;text-decoration:underline}
+.add button{font:inherit;border:0;border-radius:12px;padding:0 18px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+.lnk{display:block;margin:14px auto 0;background:transparent;border:0;color:var(--mut);padding:10px;font:inherit;font-size:15px;text-decoration:underline;cursor:pointer}
 </style>
-<div style="max-width:640px;margin:0 auto;padding:0 12px 40px">
+<div style="max-width:640px;margin:0 auto;padding:0 12px 60px">
   <form class="add" id="addform">
     <input id="newitem" placeholder="Legg til vare …" autocomplete="off" enterkeyhint="done">
     <button type="submit">Legg til</button>
   </form>
-  <button class="reset" id="reset" type="button">Fjern alle avkryssinger</button>
+  <button class="lnk" id="reset" type="button">Fjern alle avkryssinger</button>
+  <button class="lnk" id="restore" type="button" hidden>Gjenopprett slettede varer</button>
 </div>
 
 <script>
+const GF="Sjekk at den er glutenfri";
 const BASE=[
- {g:"Meieri",items:[{id:"lettmelk",t:"Lettmelk"}]},
+ {g:"Frukt og bær",items:[
+   {id:"tyttebaer",t:"Tyttebær"},
+   {id:"appelsiner",t:"Appelsiner",n:"til gløgg"}]},
+ {g:"Kjøtt",items:[
+   {id:"medister",t:"Medisterdeig",n:"1 kg",w:GF},
+   {id:"karbonade",t:"Karbonadedeig",n:"400 g",w:GF}]},
+ {g:"Meieri",items:[
+   {id:"smor",t:"Smør",n:"1 pakke"},
+   {id:"cottage",t:"Cottage cheese"},
+   {id:"flote",t:"Fløte"},
+   {id:"helmelk",t:"Helmelk",n:"2 liter"}]},
+ {g:"Drikke",items:[
+   {id:"tonic",t:"Tonic water",n:"til gin og tonic"},
+   {id:"brus",t:"Brus"},
+   {id:"pepsimax",t:"Pepsi Max"},
+   {id:"cola",t:"Cola"},
+   {id:"julebrus",t:"Julebrus"},
+   {id:"solbaersirup",t:"Solbærsirup",n:"sukkerfri"},
+   {id:"glogg",t:"Gløgg"}]},
+ {g:"Snacks",items:[
+   {id:"potetgull",t:"Potetgull",n:"til jula"},
+   {id:"snacks",t:"Snacks",n:"til jula"}]},
+ {g:"Bakevarer og frø",items:[
+   {id:"mandler",t:"Mandler",n:"liten pose"},
+   {id:"mandelmel",t:"Mandelmel",n:"finmalt"},
+   {id:"solsikkefro",t:"Solsikkefrø"}]},
  {g:"Jul og dekor",items:[
-   {id:"kubbelys",t:"Røde kubbelys"},
    {id:"telys",t:"Telys"},
    {id:"servietter",t:"Juleservietter"}]},
- {g:"Husholdning",items:[
-   {id:"batterier",t:"Batterier AA"},
-   {id:"lighter",t:"Lighter"}]}
+ {g:"Hund",items:[
+   {id:"hundemat",t:"Hundemat"},
+   {id:"bein",t:"Bein til hund"}]}
 ];
-const KEY="handleliste-2026-12-19";
-let st={checked:{},extra:[]};
+const KEY="handleliste-2026-12-22";
+let st={checked:{},removed:{},extra:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const groups=()=>{const g=BASE.map(x=>({g:x.g,items:x.items.slice()}));
-  if(st.extra.length)g.push({g:"Annet",items:st.extra.map((t,i)=>({id:"x"+i+"-"+t,t}))});return g};
+  if(st.extra.length)g.push({g:"Annet",items:st.extra.map(t=>({id:"x-"+t,t}))});return g};
 function render(){
   const el=document.getElementById("list");el.innerHTML="";
   let total=0,done=0;
   for(const grp of groups()){
-    const open=grp.items.filter(i=>!st.checked[i.id]),closed=grp.items.filter(i=>st.checked[i.id]);
-    total+=grp.items.length;done+=closed.length;
+    const vis=grp.items.filter(i=>!st.removed[i.id]);
+    if(!vis.length)continue;
+    const open=vis.filter(i=>!st.checked[i.id]),closed=vis.filter(i=>st.checked[i.id]);
+    total+=vis.length;done+=closed.length;
     const s=document.createElement("section");s.className="grp";
-    s.innerHTML="<h2></h2>";s.firstChild.textContent=grp.g;
+    const h=document.createElement("h2");h.textContent=grp.g;s.appendChild(h);
     for(const it of open.concat(closed)){
-      const b=document.createElement("button");b.type="button";
-      b.className="item"+(st.checked[it.id]?" done":"");
+      const row=document.createElement("div");
+      row.className="item"+(st.checked[it.id]?" done":"");
+      const b=document.createElement("button");b.type="button";b.className="tog";
       b.setAttribute("role","checkbox");b.setAttribute("aria-checked",!!st.checked[it.id]);
-      b.innerHTML='<span class="box">✓</span><span class="t"></span>';
-      b.querySelector(".t").textContent=it.t;
+      b.innerHTML='<span class="box">✓</span><span class="t"><span class="nm"></span></span>';
+      b.querySelector(".nm").textContent=it.t;
+      const t=b.querySelector(".t");
+      if(it.n){const n=document.createElement("span");n.className="n";n.textContent=it.n;t.appendChild(n)}
+      if(it.w){const w=document.createElement("span");w.className="w";w.textContent="⚠ "+it.w;t.appendChild(w)}
       b.onclick=()=>{st.checked[it.id]=!st.checked[it.id];save();render()};
-      s.appendChild(b);
+      const d=document.createElement("button");d.type="button";d.className="del";
+      d.setAttribute("aria-label","Fjern "+it.t);d.textContent="🗑";
+      d.onclick=()=>{st.removed[it.id]=true;delete st.checked[it.id];save();render()};
+      row.append(b,d);s.appendChild(row);
     }
     el.appendChild(s);
   }
   document.getElementById("count").textContent=done+" av "+total;
   document.getElementById("fill").style.width=(total?done/total*100:0)+"%";
+  document.getElementById("restore").hidden=!Object.keys(st.removed).length;
   window.claude?.hot?.snapshot(()=>st);
 }
 document.getElementById("addform").onsubmit=e=>{e.preventDefault();
   const i=document.getElementById("newitem"),v=i.value.trim();
-  if(v){st.extra.push(v);save();i.value="";render()}};
+  if(v&&!st.extra.includes(v)){st.extra.push(v);save()}i.value="";render()};
 document.getElementById("reset").onclick=()=>{st.checked={};save();render()};
+document.getElementById("restore").onclick=()=>{st.removed={};save();render()};
 if(window.claude?.hot?.ready)window.claude.hot.ready(d=>{if(d&&d.checked)st=Object.assign(st,d);render()});else render();
 </script>
 </body>
